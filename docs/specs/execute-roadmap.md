@@ -47,7 +47,12 @@ Break milestones into task files when their work begins, preserving existing bre
 Ancestor dependency gates apply to descendants, so a task cannot bypass its milestone's deps.
 
 Use one subagent per task, supplying relevant owners, acceptance criteria, allowed scope and
-checks. The coordinating agent verifies the result and owns sequencing and commits. Run
+checks. Start each subagent with a fresh context rather than the coordinator's history:
+inherited history is re-sent on every call the subagent makes and grows with each task,
+while the brief carries everything the task needs. The coordinator waits for a subagent with
+one long blocking wait rather than short polls, because each wait that times out is a full
+model call over the coordinator's context. The coordinating agent verifies the result and
+owns sequencing and commits. Run
 tasks sequentially so the first blocker is observed before later tasks start. Do not delegate
 all future tasks speculatively.
 
