@@ -105,8 +105,10 @@ For that one leaf, read its owning documents, acceptance and project instruction
 Mark its authored status in-progress if necessary. Use the host's real subagent mechanism
 once, passing the task id, owners, acceptance, allowed paths, known changes to preserve,
 required checks and the fix budget below. Start the agent with a fresh context, not a copy
-of this conversation: inherited history is re-sent on every call the agent makes and grows
-with each task, and the brief above is all it needs. Do not spawn later tasks speculatively
+of this conversation. Subagent tools often inherit the parent's history by default, so set
+the tool's history or fork option to none explicitly rather than trusting its default:
+inherited history is re-sent on every call the agent makes and grows with each task, and
+the brief above is all it needs. Do not spawn later tasks speculatively
 or replace delegation with inline work. If delegation is unavailable, stop and report that limitation.
 Keep branch, roadmap status, verification and commits with the coordinator.
 
@@ -129,9 +131,11 @@ Implementation details the specs and project conventions leave open (names, help
 layout, test shape) are the agent's to choose; it reports them so the Notes entry can
 record them. Only behavior a spec should state is a user decision.
 
-Wait for that agent with one long blocking wait, up to the host's maximum, rather than
-short polls: every wait that times out is a full model call that re-reads this context, and
-the wait still ends as soon as the agent reports. Then inspect its exact diff. Run
+Wait for that agent with one long blocking wait rather than short polls. Pass the wait
+tool's maximum timeout explicitly, never its default, which is usually a short poll: every
+wait that times out is a full model call that re-reads this context, and the wait still
+ends as soon as the agent reports. If the host notifies the coordinator when the agent
+finishes, wait for that notification instead of calling a wait tool. Then inspect its exact diff. Run
 applicable checks and verify every acceptance criterion with observable evidence. A
 reported success alone is insufficient. Correct your own broken verification commands the same way before judging the result.
 When a check or criterion fails and the failure is inside the budget, send it back to the
